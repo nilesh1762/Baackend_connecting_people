@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -17,20 +19,21 @@ user_router = APIRouter(prefix="/user", tags=["Content Delivery"])
 def fetch_dashboard_feed(
     limit: int = 10,
     offset: int = 0,
+    feed_type: Literal["for_you", "friends", "following"] = "for_you",
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(init_db)
 ):
     """
-    📱 WORLD CLASS FIRST-TIME LOGIN USER FEED ENDPOINT
-    Aggregates multi-channel content types (Text, Quotes, Videos, Images) sorted 
-    by location and user psychographic traits compiled from all 4 onboarding questions.
+    Return a ranked For You feed or a chronological Friends feed.
+    "following" remains accepted as a compatibility alias for "friends".
     """
     try:
         feed_data = get_first_time_dashboard_feed_controller(
             current_user_id=current_user_id, 
             db=db, 
             offset=offset,
-            limit=limit
+            limit=limit,
+            feed_type="friends" if feed_type == "following" else feed_type,
         )
         return feed_data
     except Exception as e:

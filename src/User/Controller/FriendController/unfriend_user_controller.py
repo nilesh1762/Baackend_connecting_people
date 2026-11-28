@@ -1,6 +1,9 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from src.User.model import Friendship, FriendRequest, RequestStatus
+from src.User.Controller.FriendController.friend_activity_controller import (
+    record_friend_activity,
+)
 
 def unfriend_user_controller(
     friend_id: int,
@@ -33,5 +36,11 @@ def unfriend_user_controller(
         ((FriendRequest.sender_id == friend_id) & (FriendRequest.receiver_id == current_user_id))
     ).update({"status": RequestStatus.REJECTED}, synchronize_session=False)
 
+    record_friend_activity(
+        db=db,
+        recipient_id=friend_id,
+        actor_id=current_user_id,
+        event_type="unfriended",
+    )
     db.commit()
     return {"message": "User unfriended successfully."}

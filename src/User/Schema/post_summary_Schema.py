@@ -25,6 +25,9 @@ class PostResponse(BaseModel):
     id: int = Field(..., alias="id")
     text_content: Optional[str] = None
     media_url: Optional[str] = None
+    link_url: Optional[str] = None
+    response_key: Optional[str] = None
+    option_id: Optional[str] = None
     media_type: Optional[str] = None
     moderation_status: str = "approved"
     thumbnail_url: Optional[str] = None

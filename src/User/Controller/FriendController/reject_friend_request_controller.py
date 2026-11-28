@@ -2,6 +2,9 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from src.User.model import FriendRequest, RequestStatus
+from src.User.Controller.FriendController.friend_activity_controller import (
+    record_friend_activity,
+)
 
 def reject_friend_request_controller(request_id: int, current_user_id: int, db: Session):
     """
@@ -19,6 +22,14 @@ def reject_friend_request_controller(request_id: int, current_user_id: int, db: 
         # Scenario A: There is a pending request. Reject it!
         if existing_record.status == RequestStatus.PENDING:
             existing_record.status = RequestStatus.REJECTED
+            if existing_record.receiver_id == current_user_id:
+                record_friend_activity(
+                    db=db,
+                    recipient_id=existing_record.sender_id,
+                    actor_id=current_user_id,
+                    event_type="rejected",
+                    friend_request_id=existing_record.id,
+                )
             db.commit()
             return {"message": "Friend request rejected successfully."}
         

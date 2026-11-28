@@ -2,7 +2,7 @@ from src.User.Schema.Userregistraion_Schema import UserCreate
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 import bcrypt
-from src.User.model import UserModel
+from src.User.model import UserMatchNotificationModel, UserModel
 from datetime import date, datetime
 from sqlalchemy.sql import func  # Added func
 from src.utils.email import send_email
@@ -64,6 +64,48 @@ async def register_user(body: UserCreate, db: Session):
         profile_image_url=DEFAULT_AVATAR_PLACEHOLDER
     )
     db.add(new_user)
+    db.flush()
+
+    answer_keys = (
+        "main_focus",
+        "current_feeling",
+        "my_interest",
+        "biggest_wish",
+    )
+    match_notifications = []
+    for response_key in answer_keys:
+        option_id = getattr(new_user, response_key)
+        if not option_id:
+            continue
+
+        matching_users = (
+            db.query(UserModel.id)
+            .filter(
+                UserModel.id != new_user.id,
+                func.upper(func.trim(getattr(UserModel, response_key)))
+                == option_id.upper(),
+            )
+            .all()
+        )
+        for matching_user in matching_users:
+            match_notifications.extend(
+                [
+                    UserMatchNotificationModel(
+                        recipient_id=matching_user.id,
+                        actor_id=new_user.id,
+                        response_key=response_key,
+                        option_id=option_id.upper(),
+                    ),
+                    UserMatchNotificationModel(
+                        recipient_id=new_user.id,
+                        actor_id=matching_user.id,
+                        response_key=response_key,
+                        option_id=option_id.upper(),
+                    ),
+                ]
+            )
+
+    db.add_all(match_notifications)
     db.commit()
     db.refresh(new_user)
     

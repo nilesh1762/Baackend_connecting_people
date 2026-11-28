@@ -4,12 +4,31 @@ from src.User.Controller.PostController.get_posts_feed_controller import (
     get_post_by_id_controller,
     get_posts_feed_controller,
 )
+from src.User.Controller.PostController.onboarding_post_controller import (
+    get_my_post_by_choice_controller,
+)
 from src.utils.db import init_db
 from src.utils.security import get_current_user_id
 
 from src.User.Schema.post_summary_Schema import PostDetailResponse, PostResponse
 
 user_router = APIRouter(prefix="/user", tags=["User Relationships"])
+
+
+@user_router.get("/posts/by-choice")
+def get_my_post_by_choice(
+    response_key: str = Query(..., min_length=1),
+    option_id: str = Query(..., min_length=1),
+    db: Session = Depends(init_db),
+    current_user_id: int = Depends(get_current_user_id),
+):
+    """Fetch the authenticated user's newest post for a selected registration choice."""
+    return get_my_post_by_choice_controller(
+        response_key=response_key,
+        option_id=option_id,
+        current_user_id=current_user_id,
+        db=db,
+    )
 
 
 @user_router.get(

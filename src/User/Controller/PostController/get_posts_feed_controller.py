@@ -24,6 +24,7 @@ def get_post_by_id_controller(db: Session, post_id: int, current_user_id: int) -
             .options(
                 joinedload(PostModel.author),
                 selectinload(PostModel.tagged_friends),
+                joinedload(PostModel.choice_metadata),
             )
             .filter(
                 PostModel.id == post_id,
@@ -66,6 +67,9 @@ def get_post_by_id_controller(db: Session, post_id: int, current_user_id: int) -
             "id": post.id,
             "text_content": post.text_content,
             "media_url": post.media_url,
+            "link_url": post.link_url,
+            "response_key": post.response_key,
+            "option_id": post.option_id,
             "media_type": post.media_type,
             "thumbnail_url": post.thumbnail_url,
             "created_at": post.created_at,
@@ -223,7 +227,11 @@ def get_posts_feed_controller(
             ).label("has_liked")
         )
         .join(feed_entries, PostModel.id == feed_entries.c.post_id)
-        .options(joinedload(PostModel.author), selectinload(PostModel.tagged_friends))
+        .options(
+            joinedload(PostModel.author),
+            selectinload(PostModel.tagged_friends),
+            joinedload(PostModel.choice_metadata),
+        )
         .outerjoin(total_likes_subq, PostModel.id == total_likes_subq.c.post_id)
         .outerjoin(user_liked_posts_subq, PostModel.id == user_liked_posts_subq.c.post_id)
         .outerjoin(reposter, reposter.id == feed_entries.c.reposter_id)
@@ -294,6 +302,9 @@ def get_posts_feed_controller(
             "user_id": post.user_id,
             "text_content": post.text_content,
             "media_url": post.media_url,
+            "link_url": post.link_url,
+            "response_key": post.response_key,
+            "option_id": post.option_id,
             "media_type": post.media_type,
             "thumbnail_url": post.thumbnail_url,
             "created_at": post.created_at,

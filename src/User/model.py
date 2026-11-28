@@ -1,5 +1,5 @@
 from pydantic import field_serializer, BaseModel, EmailStr, Field, field_validator,model_validator
-from sqlalchemy import Column, DateTime, Integer, String, Boolean, Identity, Date, ForeignKey, Enum, UniqueConstraint, Text, Identity
+from sqlalchemy import Column, DateTime, Index, Integer, String, Boolean, Identity, Date, ForeignKey, Enum, UniqueConstraint, Text, Identity
 from sqlalchemy.orm import backref, relationship, declarative_base, validates
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.sql import func
@@ -219,6 +219,37 @@ class Friendship(Base):
 
     # __table_args__ = (UniqueConstraint('user_id', 'friend_id', name='_user_friend_uc'),)
 
+
+class FriendActivityModel(Base):
+    __tablename__ = "FRIEND_ACTIVITY"
+
+    id = Column("ID", Integer, Identity(start=1), primary_key=True)
+    recipient_id = Column(
+        "RECIPIENT_ID",
+        Integer,
+        ForeignKey("USER_TABLE.ID", ondelete="CASCADE"),
+        nullable=False,
+    )
+    actor_id = Column(
+        "ACTOR_ID",
+        Integer,
+        ForeignKey("USER_TABLE.ID", ondelete="CASCADE"),
+        nullable=False,
+    )
+    friend_request_id = Column(
+        "FRIEND_REQUEST_ID",
+        Integer,
+        ForeignKey("FRIEND_REQUESTS.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    event_type = Column("EVENT_TYPE", String(30), nullable=False)
+    created_at = Column("CREATED_AT", DateTime, server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        Index("FRIEND_ACTIVITY_RECIPIENT_IX", "RECIPIENT_ID", "CREATED_AT"),
+    )
+
+
 class PostViewModel(Base):
     __tablename__ = "POST_VIEWS_TABLE"
     
@@ -360,6 +391,12 @@ class PostModel(Base):
     reposts = relationship("PostRepostModel", back_populates="post", cascade="all, delete-orphan")
     views_log = relationship("PostViewModel", back_populates="post", cascade="all, delete-orphan")
     tagged_friends = relationship("PostTagModel", back_populates="post", cascade="all, delete-orphan")
+    choice_metadata = relationship(
+        "PostChoiceMetadataModel",
+        back_populates="post",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
     
     comments_log = relationship(
         "PostCommentModel", 
@@ -375,6 +412,19 @@ class PostModel(Base):
         viewonly=True 
     )
 
+    @property
+    def link_url(self):
+        return self.choice_metadata.link_url if self.choice_metadata else None
+
+    @property
+    def response_key(self):
+        return self.choice_metadata.response_key if self.choice_metadata else None
+
+    @property
+    def option_id(self):
+        return self.choice_metadata.option_id if self.choice_metadata else None
+
+
 class PostTagModel(Base):
     __tablename__ = "POST_TAGS_TABLE"
 
@@ -384,6 +434,59 @@ class PostTagModel(Base):
 
     # Relationships to link everything back up smoothly
     post = relationship("PostModel", back_populates="tagged_friends")
+
+
+class PostChoiceMetadataModel(Base):
+    __tablename__ = "POST_CHOICE_METADATA"
+
+    post_id = Column(
+        "POST_ID",
+        Integer,
+        ForeignKey("POSTS_TABLE.ID", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    response_key = Column("RESPONSE_KEY", String(50), nullable=True)
+    option_id = Column("OPTION_ID", String(100), nullable=True)
+    link_url = Column("LINK_URL", String(2048), nullable=True)
+
+    __table_args__ = (
+        Index("POST_CHOICE_LOOKUP_IX", "RESPONSE_KEY", "OPTION_ID"),
+    )
+
+    post = relationship("PostModel", back_populates="choice_metadata")
+
+
+class UserMatchNotificationModel(Base):
+    __tablename__ = "USER_MATCH_NOTIFICATIONS"
+
+    id = Column("ID", Integer, Identity(start=1), primary_key=True)
+    recipient_id = Column(
+        "RECIPIENT_ID",
+        Integer,
+        ForeignKey("USER_TABLE.ID", ondelete="CASCADE"),
+        nullable=False,
+    )
+    actor_id = Column(
+        "ACTOR_ID",
+        Integer,
+        ForeignKey("USER_TABLE.ID", ondelete="CASCADE"),
+        nullable=False,
+    )
+    response_key = Column("RESPONSE_KEY", String(50), nullable=False)
+    option_id = Column("OPTION_ID", String(100), nullable=False)
+    is_read = Column("IS_READ", Boolean, nullable=False, default=False, server_default="0")
+    created_at = Column("CREATED_AT", DateTime, server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "RECIPIENT_ID",
+            "ACTOR_ID",
+            "RESPONSE_KEY",
+            "OPTION_ID",
+            name="USER_MATCH_NOTIFICATION_UQ",
+        ),
+        Index("USER_MATCH_RECIPIENT_IX", "RECIPIENT_ID", "CREATED_AT"),
+    )
     
 class BlockList(Base):
     __tablename__ = "BLOCK_LIST"

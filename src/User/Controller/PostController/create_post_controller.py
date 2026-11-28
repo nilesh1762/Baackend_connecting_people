@@ -12,6 +12,9 @@ from src.utils.setting import get_settings
 from tempfile import NamedTemporaryFile
 from hachoir.parser import createParser
 from hachoir.metadata import extractMetadata
+from urllib.parse import urlsplit
+
+from src.User.model import PostChoiceMetadataModel
 
 settings = get_settings()
 
@@ -35,15 +38,63 @@ def create_post_controller(
     checkin_json: Optional[str] = None,
     tagged_friends_json: Optional[str] = None,
     db: Session = None,
-    current_user_id: int = None
+    current_user_id: int = None,
+    response_key: Optional[str] = None,
+    option_id: Optional[str] = None,
+    link_url: Optional[str] = None,
 ) -> Any:
     """Processes text, quotes, images, and videos via Cloudinary, managing system announcements and tags."""
     
     # ----------------------------------------------------
     # 1. Base Gatekeeper Guardrail Validation
     # ----------------------------------------------------
-    if not text_content and not file and not feeling and not activity and not checkin_json:
+    if (
+        not text_content
+        and not file
+        and not feeling
+        and not activity
+        and not checkin_json
+        and not link_url
+    ):
         raise HTTPException(status_code=400, detail="Post content cannot be entirely empty.")
+
+    normalized_response_key = None
+    normalized_option_id = None
+    if response_key is not None or option_id is not None:
+        normalized_response_key = response_key.strip().lower() if response_key else ""
+        normalized_option_id = option_id.strip().upper() if option_id else ""
+        if normalized_response_key not in {
+            "main_focus",
+            "current_feeling",
+            "my_interest",
+            "biggest_wish",
+        } or not normalized_option_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A valid response_key and option_id must be provided together.",
+            )
+
+        author = db.query(UserModel).filter(UserModel.id == current_user_id).first()
+        if author is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found.",
+            )
+        saved_option_id = getattr(author, normalized_response_key)
+        if (saved_option_id or "").strip().upper() != normalized_option_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The selected option does not match your registration answer.",
+            )
+
+    normalized_link_url = link_url.strip() if link_url else None
+    if normalized_link_url:
+        parsed_link = urlsplit(normalized_link_url)
+        if parsed_link.scheme not in {"http", "https"} or not parsed_link.netloc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="link_url must be a valid HTTP or HTTPS URL.",
+            )
 
     saved_media_url = None
     detected_media_type = None
@@ -179,6 +230,13 @@ def create_post_controller(
     )
     
     db.add(new_post)
+    db.flush()
+    if normalized_response_key or normalized_link_url:
+        new_post.choice_metadata = PostChoiceMetadataModel(
+            response_key=normalized_response_key,
+            option_id=normalized_option_id,
+            link_url=normalized_link_url,
+        )
     db.commit()      
     db.refresh(new_post)
 

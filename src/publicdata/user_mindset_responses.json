@@ -1,0 +1,46 @@
+[
+  {
+    "title": "Core Pillars",
+    "question": "1. What is the most important thing you need in life to feel like haven?",
+    "response_key": "main_focus",
+    "options": [
+      { "id": "Safety", "label": "Being Safe", "icon": "🛡️", "desc": "Living in a peaceful place away from danger and trouble." },
+      { "id": "Love", "label": "Love and Friends", "icon": "🤝", "desc": "Having people who care about you and a family that stands by you." },
+      { "id": "Purpose", "label": "Respect and Strength", "icon": "⚡", "desc": "Feeling capable, strong, and respected by others." },
+      { "id": "Freedom", "label": "Own Choices", "icon": "🕊️", "desc": "Being free to live life exactly the way you want." }
+    ]
+  },
+  {
+    "title": "Sacred Priorities",
+    "question": "2. If you had to choose just one, who or what do you care about the most?",
+    "response_key": "current_feeling",
+    "options": [
+      { "id": "Parents", "label": "Your parents, who gave you life", "icon": "👴👵", "desc": "Honouring Mother and Father who gave you life." },
+      { "id": "Lineage", "label": "Your partner and children, your closest circle", "icon": "🏡", "desc": "Protecting own home, spouse, and children." },
+      { "id": "Dharma", "label": "Doing What is Right", "icon": "⚖️", "desc": "Following duty and moral rules, even when it is hard." },
+      { "id": "Soul", "label": "What brings you inner peace?", "icon": "🧘‍♂️", "desc": "Keeping self-respect and truth alive inside you." }
+    ]
+  },
+  {
+    "title": "Crisis Loyalty",
+    "question": "3. If your country faces a massive war or crisis, what comes first for you?",
+    "response_key": "my_interest",
+    "options": [
+      { "id": "Patriotism", "label": "Supporting Country", "icon": "🪖", "desc": "Standing by nation and army no matter what happens." },
+      { "id": "Humanism", "label": "Helping Other Humans", "icon": "🌐", "desc": "Caring about all human lives, even people from other lands." },
+      { "id": "Protection", "label": "Saving Family", "icon": "🏡", "desc": "Making sure own loved ones survive the trouble first." },
+      { "id": "Dissident", "label": "Standing for Justice", "icon": "⚖️", "desc": "Choosing truth and fairness over what the government tells you to do." }
+    ]
+  },
+  {
+    "title": "The Ultimate Sacrifice",
+    "question": "4. If you are in a terrible situation and must give up one thing to survive, what will you let go of first?",
+    "response_key": "biggest_wish",
+    "options": [
+      { "id": "Integrity", "label": "Doing Wrong Things", "icon": "🤐", "desc": "Lying, cheating, or breaking rules just to stay alive." },
+      { "id": "Autonomy", "label": "Giving Up Control", "icon": "⛓️", "desc": "Letting someone else boss you around and order life." },
+      { "id": "Comfort", "label": "Living with Danger", "icon": "🪨", "desc": "Living a very rough, scary, and painful life on the run." },
+      { "id": "Connection", "label": "Being Completely Alone", "icon": "🚶‍♂️", "desc": "Leaving friends, partners, or community behind." }
+    ]
+  }
+]

@@ -18,6 +18,9 @@ async def create_new_feed_post(
     activity: Optional[str] = Form(None),
     checkin_json: Optional[str] = Form(None),       
     tagged_friends_json: Optional[str] = Form(None),  
+    response_key: Optional[str] = Form(None),
+    option_id: Optional[str] = Form(None),
+    link_url: Optional[str] = Form(None),
     
     # ✅ 2. Wrap the binary stream variable explicitly in File(None)
     file: Optional[UploadFile] = File(None),
@@ -36,6 +39,9 @@ async def create_new_feed_post(
         activity=activity,
         checkin_json=checkin_json,
         tagged_friends_json=tagged_friends_json,
+        response_key=response_key,
+        option_id=option_id,
+        link_url=link_url,
         db=db,
         current_user_id=current_user_id
     )
